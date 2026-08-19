@@ -1,6 +1,5 @@
 package account
 
-
 import (
 	"context"
 	"errors"
@@ -15,13 +14,12 @@ type AccountService struct {
 }
 
 func NewAccountService(repo AccountRepository) *AccountService {
-	return &AccountService{repo:repo}
+	return &AccountService{repo: repo}
 }
-
 
 func (s *AccountService) Register(ctx context.Context, username, email, password string) (int64, error) {
 	if len(password) < 6 {
-		return 0, errors.New("Пароль должен слишком короткий")
+		return 0, errors.New("Пароль слишком короткий")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
@@ -30,17 +28,16 @@ func (s *AccountService) Register(ctx context.Context, username, email, password
 	}
 
 	user := &User{
-		Username: username,
-		Email: email,
+		Username:     username,
+		Email:        email,
 		PasswordHash: string(hash),
 	}
 
-	return s.repo.CreateUser(ctx,user)
+	return s.repo.CreateUser(ctx, user)
 }
 
-
 func (s *AccountService) Login(ctx context.Context, username, password string) (*User, error) {
-	user , err := s.repo.GetByUsername(ctx, username)
+	user, err := s.repo.GetByUsername(ctx, username)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +50,6 @@ func (s *AccountService) Login(ctx context.Context, username, password string) (
 	return user, nil
 }
 
-
-func (s *AccountService) GetByID(ctx context.Context, id int64) (*User, error) {	
+func (s *AccountService) GetByID(ctx context.Context, id int64) (*User, error) {
 	return s.repo.GetByID(ctx, id)
 }

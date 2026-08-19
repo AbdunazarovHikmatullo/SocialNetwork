@@ -6,31 +6,28 @@ import (
 	"strings"
 )
 
+type contextKey string
 
-
-type contextKet string
-
-const userIDKey contextKet = "userID"
-
+const userIDKey contextKey = "userID"
 
 func AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authHeader := r.Header.Get("Authorization")
 		if authHeader == "" {
 			http.Error(w, "нет токена", http.StatusUnauthorized)
-			return 
+			return
 		}
-		
+
 		parts := strings.Split(authHeader, " ")
 		if len(parts) != 2 || parts[0] != "Bearer" {
 			http.Error(w, "не верный формат токена", http.StatusUnauthorized)
-			return 
+			return
 		}
 
 		userID, err := parseToken(parts[1])
 		if err != nil {
 			http.Error(w, "не действительный токен", http.StatusUnauthorized)
-			return 
+			return
 		}
 
 		ctx := context.WithValue(r.Context(), userIDKey, userID)
@@ -38,7 +35,7 @@ func AuthMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func UserIDFromContext(ctx context.Context) (int64, bool){
+func UserIDFromContext(ctx context.Context) (int64, bool) {
 	userID, ok := ctx.Value(userIDKey).(int64)
-	return userID,ok
+	return userID, ok
 }
